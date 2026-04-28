@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CASE FILE: FIRDA // 29.04</title>
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --card: #111217;
+      --accent: #c9a227;
+      --text: #e0e0e0;
+      --muted: #555;
+      --border: #2a2a2a;
+      --error: #d94b4b;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      font-family: 'Courier New', Courier, monospace;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Background Matrix Effect */
+    .matrix-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.15;
+    }
+
+    .matrix-column {
+      position: absolute;
+      top: -100%;
+      font-size: 14px;
+      color: var(--accent);
+      animation: fall linear infinite;
+      white-space: nowrap;
+    }
+
+    @keyframes fall {
+      to { transform: translateY(calc(100vh + 100px)); }
+    }
+
+    .case-file {
+      background: rgba(17, 18, 23, 0.95);
+      border: 1px solid var(--border);
+      padding: 32px;
+      max-width: 750px;
+      width: 100%;
+      position: relative;
+      z-index: 1;
+      box-shadow: 0 4px 30px rgba(0,0,0,0.6);
+      backdrop-filter: blur(5px);
+    }
+    .stamp {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      border: 2px solid #b33;
+      color: #b33;
+      padding: 4px 10px;
+      font-size: 11px;
+      transform: rotate(-12deg);
+      opacity: 0.85;
+      letter-spacing: 1px;
+    }
+    h1 { font-size: 1.35rem; margin-bottom: 8px; color: var(--accent); letter-spacing: 1.5px; }
+    .meta { color: var(--muted); font-size: 0.82rem; margin-bottom: 18px; border-bottom: 1px dashed var(--border); padding-bottom: 10px; }
+    .content { min-height: 130px; line-height: 1.65; }
+    .input-group { margin-top: 18px; display: flex; gap: 10px; }
+    input {
+      flex: 1;
+      background: #08080a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 12px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+      transition: 0.2s;
+    }
+    input:focus { border-color: var(--accent); }
+    button {
+      background: var(--accent);
+      color: #0b0c10;
+      border: none;
+      padding: 11px 18px;
+      cursor: pointer;
+      font-weight: bold;
+      font-family: inherit;
+      transition: 0.2s;
+    }
+    button:hover { opacity: 0.85; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .hint-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      margin-top: 10px;
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+    .hint-btn:hover { color: var(--text); border-color: var(--text); }
+    .hint-text { color: var(--accent); font-size: 0.85rem; margin-top: 8px; display: none; line-height: 1.5; }
+    .error { color: var(--error); font-size: 0.85rem; margin-top: 8px; display: none; }
+    .success { display: none; opacity: 0; transition: opacity 0.6s ease; }
+    .success.visible { display: block; opacity: 1; }
+    
+    /* === PERBAIKAN SPACING & BACAAN === */
+    .bday-box {
+      margin: 18px 0;
+      padding: 24px 28px;
+      background: #0d0e11;
+      border-left: 3px solid var(--accent);
+      line-height: 1.7;
+      font-size: 0.95rem;
+    }
+    
+    .bday-box p {
+      margin: 10px 0;
+      text-wrap: pretty;
+      hyphens: auto;
+    }
+    
+    .bday-box small {
+      display: inline;
+      white-space: nowrap;
+      color: var(--muted);
+      font-size: 0.9em;
+    }
+    
+    .emoji-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    
+    .bday-box strong {
+      display: inline-block;
+      margin-right: 4px;
+    }
+    
+    .bday-box .divider {
+      margin: 20px 0;
+      border-top: 1px dashed var(--border);
+      opacity: 0.7;
+    }
+    
+    .bday-box > p:first-of-type,
+    .bday-box > p:last-of-type {
+      margin: 14px 0;
+    }
+    
+    @media (min-width: 768px) {
+      .case-file {
+        padding: 40px 48px;
+        max-width: 800px;
+      }
+      .bday-box {
+        padding: 28px 32px;
+        font-size: 1rem;
+        line-height: 1.75;
+      }
+    }
+    
+    .footer { margin-top: 18px; font-size: 0.7rem; color: var(--muted); text-align: center; letter-spacing: 0.5px; }
+    @media (max-width: 480px) { .case-file { padding: 20px; max-width: 100%; } }
+  </style>
+</head>
+<body>
+
+<div class="matrix-bg" id="matrixBg"></div>
+
+<div class="case-file">
+  <div class="stamp">RESTRICTED</div>
+  <h1>CASE FILE: FIRDA KAMILA FAZA</h1>
+  <div class="meta">DOB: 29/04/2010 | AGE: 16 | CLEARANCE: LEVEL 3</div>
+  
+  <div class="content" id="stage1">
+    <p>Berkas ini terskripsi. Masukkan kunci verifikasi untuk melanjutkan.</p>
+    <p style="margin: 14px 0 8px; color: var(--muted); font-size: 0.88rem;">Petunjuk: Metode Sherlock Holmes untuk menarik kesimpulan dari fakta kecil. (7 huruf)</p>
+    <div class="input-group">
+      <input type="text" id="passInput" placeholder="Masukkan kunci..." autocomplete="off">
+      <button id="verifyBtn" onclick="verify()">VERIFY</button>
+    </div>
+    <button class="hint-btn" onclick="showHint()">[ PERLU PETUNJUK? ]</button>
+    <div class="hint-text" id="hintBox"></div>
+    <div class="error" id="errorMsg">Kunci tidak valid. Periksa kembali logikamu.</div>
+  </div>
+
+  <div class="success" id="stage2">
+    <h2 style="color: var(--accent); margin-bottom: 12px;">✅ ACCESS GRANTED</h2>
+    <p style="color: var(--muted); margin-bottom: 14px;">Berkas berhasil dibuka. Selamat membaca, Detektif.</p>
+    
+    <div class="bday-box" id="bdayMsg">
+      <p><strong>CASE CLOSED:</strong> Age 15 ✅<br>
+      <strong>NEW CASE:</strong> Age 16 🎯</p>
+      
+      <div class="divider"></div>
+      
+      <p><strong>Detective Firda,</strong></p>
+      
+      <p class="highlight">Happy sixteen day🎂</p>
+      
+      <p>In a world where most people speak before they think,<br>
+      you're the one who pauses, observes, then shares. That's rare.</p>
+      
+      <p>At 16, I hope you start trusting yourself a little more.<br>
+      You don't need to be anyone else. The best version of you<br>
+      is already right here — sharp, honest, and real.</p>
+      
+      <div class="divider"></div>
+      
+      <p><strong>📋 Mission report tahun ini:</strong></p>
+      <p>✓ Tetap jadi Firda yang "kepo" sama MBTI people-people <span class="emoji-inline">🧠</span></p>
+      <p>✓ It's okay kalau lagi mode "judes", asal jangan bikin orang kabur aja.<span class="emoji-inline">🛡️</span> <span style="color:var(--accent)">#IZIIIINN</span></p>
+      <p>✓ Tetap jadi partner diskusi paling jujur <small>(sarkas-nya justru bikin ketagihan ngobrol)</small>. <span class="emoji-inline">💬</span></p>
+      <p>✓ Kurangin gigit kuku ya, nanti jarinya protes. <span class="emoji-inline">✋</span> <small>(kan ngeri)</small> <span class="emoji-inline">🤏</span></p>
+      <p>✓ Please, jangan simpen semuanya sendiri. Susah, senang, sedih, bingung, atau kesel — keluarin aja. Ekspresikan se-nyaman mungkin. <span class="emoji-inline">💙</span></p>
+      <p>✓ Terima kalau kadang kamu juga butuh waktu buat nggak paham. Itu manusiawi. <span class="emoji-inline">🤍</span></p>
+
+      <div class="divider"></div>
+      
+      <p><strong>🚀 New mission for Age 16:</strong></p>
+      <p>→ Trust your intuition lebih sering <small>(Sherlock-approved)</small>. <span class="emoji-inline">🔍</span></p>
+      <p>→ Ekspresikan ide-ide wild-mu tanpa filter berlebihan. <span class="emoji-inline">🌪️</span></p>
+      <p>→ Tetap observant, tapi jangan lupa istirahat dari "detecting" dunia. <span class="emoji-inline">🌿</span></p>
+      <p>→ Semangat minat biologinya <small>(kan calon farmasi)</small>. <span class="emoji-inline">🧬</span></p>
+      <p>→ Semangat buat proyeknya lancar terus pokoknya<small>(I know you can)</small>. <span class="emoji-inline">🎒</span></p>
+      <p>→ Another random late night chat about psychology, philosophers, and various other theories. <span class="emoji-inline">🌙</span></p>
+      
+      <div class="divider"></div>
+      
+      <p>The world needs more people like you.<br>
+      I'm glad we met. <span class="emoji-inline">🕵️♀️</span></p>
+      
+      <p>You're one of the sharpest minds I know.<br>
+      Never stop being you. <span class="emoji-inline">🔍</span></p>
+
+      <p>Sukses selalu ya fir, I SO PROUND OF YOU.<br>
+      WISH YOU ALL THE BEST<span class="emoji-inline">🤩</span></p>
+
+      <p><small>3 hal about Firda: 1. angkat alis 2. mengerutkan alis 3. ngangguk"</small></p>
+      
+      <p style="margin-top: 20px; color: var(--muted);">— (ANF)</p>
+    </div>
+
+    <button onclick="resetCase()" style="background: transparent; color: var(--muted); border: 1px solid var(--border); font-size: 0.8rem; padding: 8px 12px; margin-top: 12px;">[ LOCK FILE ]</button>
+  </div>
+</div>
+
+<div class="footer">SYSTEM v1.2 // NO EXTERNAL DEPS // RUN LOCALLY</div>
+
+<script>
+  function createMatrixBg() {
+    const matrixBg = document.getElementById('matrixBg');
+    const chars = '0123456789ABCDEF🔍🕵️🔐🎯✓✗→○●◇◆';
+    const columns = Math.floor(window.innerWidth / 30);
+    
+    for (let i = 0; i < columns; i++) {
+      const col = document.createElement('div');
+      col.className = 'matrix-column';
+      col.style.left = (i * 30) + 'px';
+      col.style.animationDuration = (Math.random() * 10 + 10) + 's';
+      col.style.animationDelay = (Math.random() * 10) + 's';
+      
+      let content = '';
+      const length = Math.floor(Math.random() * 20) + 10;
+      for (let j = 0; j < length; j++) {
+        content += chars[Math.floor(Math.random() * chars.length)] + '<br>';
+      }
+      col.innerHTML = content;
+      matrixBg.appendChild(col);
+    }
+  }
+
+  const CORRECT_KEY = "DEDUKSI";
+  const HINTS = [
+    "Hint 1: Metode ini terkenal di dunia detektif dan psikologi kognitif.",
+    "Hint 2: Berawal dari 'D', berakhiran 'SI'.",
+    "Hint 3: Sherlock bilang ini lebih penting daripada sekadar menebak."
+  ];
+  
+  let hintLevel = 0;
+  const inputEl = document.getElementById('passInput');
+  const hintBox = document.getElementById('hintBox');
+  const errorMsg = document.getElementById('errorMsg');
+  const stage1 = document.getElementById('stage1');
+  const stage2 = document.getElementById('stage2');
+  const verifyBtn = document.getElementById('verifyBtn');
+
+  function showHint() {
+    if (hintLevel < HINTS.length) {
+      hintBox.textContent = HINTS[hintLevel];
+      hintBox.style.display = 'block';
+      hintLevel++;
+    }
+  }
+
+  function verify() {
+    const input = inputEl.value.trim().toUpperCase();
+    errorMsg.style.display = 'none';
+
+    if (input === CORRECT_KEY) {
+      verifyBtn.disabled = true;
+      stage1.style.display = 'none';
+      stage2.classList.add('visible');
+      inputEl.value = '';
+    } else {
+      errorMsg.style.display = 'block';
+      inputEl.value = '';
+      inputEl.focus();
+      setTimeout(() => errorMsg.style.display = 'none', 2000);
+    }
+  }
+
+  function resetCase() {
+    stage2.classList.remove('visible');
+    stage1.style.display = 'block';
+    hintBox.style.display = 'none';
+    hintLevel = 0;
+    verifyBtn.disabled = false;
+    inputEl.focus();
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    inputEl.focus();
+    createMatrixBg();
+  });
+  
+  inputEl.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') verify();
+  });
+</script>
+
+</body>
+</html>
